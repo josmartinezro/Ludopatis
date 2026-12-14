@@ -1,6 +1,3 @@
-# TEXAS HOLD'EM SIMPLE (version 3) - Jugador contra el computador
-# Cada jugador tiene 2 cartas propias y hay 5 cartas en la mesa.
-# Se juega con la mejor mano de 5 cartas entre las 7 disponibles.
 import random
 
 palos = ["♠", "♥", "♦", "♣"]
@@ -10,7 +7,6 @@ nombres_manos = ["Carta alta", "Par", "Doble par", "Trío", "Escalera",
 
 
 def crear_mazo():
-    # Crea las 52 cartas y las revuelve
     mazo = []
     for palo in palos:
         for valor in valores:
@@ -20,13 +16,11 @@ def crear_mazo():
 
 
 def valor_carta(carta):
-    # Devuelve un numero para la carta (2 hasta 14, el A vale 14)
-    valor = carta[:-1]  # quita el palo (la ultima letra)
+    valor = carta[:-1]  
     return valores.index(valor) + 2
 
 
 def mostrar(cartas):
-    # Muestra una lista de cartas en una linea
     texto = ""
     for carta in cartas:
         texto = texto + carta + "   "
@@ -34,7 +28,6 @@ def mostrar(cartas):
 
 
 def pedir_numero(mensaje, maximo):
-    # Pide un numero entre 1 y maximo, y repite la pregunta hasta que sea valido
     while True:
         texto = input(mensaje + " (1 a " + str(maximo) + "): ")
         if not texto.isdigit():
@@ -47,38 +40,30 @@ def pedir_numero(mensaje, maximo):
 
 
 def evaluar(mano):
-    # Recibe 5 cartas. Devuelve el nivel de la mano (0 a 8)
-    # y una lista de numeros para desempatar
     numeros = []
     for carta in mano:
         numeros.append(valor_carta(carta))
     numeros.sort()
 
-    # cuantas veces se repite cada numero (ej: [3, 3, 3, 2, 2] es un full)
     repetidos = []
     for n in numeros:
         repetidos.append(numeros.count(n))
     repetidos.sort(reverse=True)
 
-    # es color si todas las cartas tienen el mismo palo
     color = True
     for carta in mano:
         if carta[-1] != mano[0][-1]:
             color = False
 
-    # es escalera si los numeros van seguidos
     escalera = True
     for i in range(4):
         if numeros[i + 1] != numeros[i] + 1:
             escalera = False
 
-    # caso especial: escalera A-2-3-4-5 (el A cuenta como 1)
     rueda = (numeros == [2, 3, 4, 5, 14])
     if rueda:
         escalera = True
 
-    # lista para desempatar: primero los numeros que mas se repiten,
-    # y entre los que se repiten igual, el mas alto primero
     desempate = []
     for veces in [4, 3, 2, 1]:
         for n in range(14, 1, -1):
@@ -87,7 +72,6 @@ def evaluar(mano):
     if rueda:
         desempate = [5]
 
-    # decidir el nivel de la mano
     if escalera and color:
         nivel = 8
     elif repetidos[0] == 4:
@@ -110,8 +94,6 @@ def evaluar(mano):
 
 
 def comparar(nivel1, des1, nivel2, des2):
-    # Devuelve 1 si gana la mano 1, 2 si gana la mano 2, 0 si empatan
-    # (Python puede comparar listas con > y <, compara elemento por elemento)
     if nivel1 > nivel2:
         return 1
     if nivel1 < nivel2:
@@ -124,8 +106,6 @@ def comparar(nivel1, des1, nivel2, des2):
 
 
 def mejor_mano(cartas):
-    # Recibe 7 cartas y busca la mejor mano de 5.
-    # Prueba todas las formas de quitar 2 cartas.
     mejor_nivel = -1
     mejor_des = []
     for i in range(len(cartas)):
@@ -142,8 +122,6 @@ def mejor_mano(cartas):
 
 
 def pc_acepta(mano_pc, mesa):
-    # El computador decide si iguala una subida.
-    # Iguala si tiene alguna pareja, una carta alta (Q, K o A), o a veces por farol.
     cartas = mano_pc + mesa
     numeros = []
     for carta in cartas:
@@ -156,7 +134,7 @@ def pc_acepta(mano_pc, mesa):
         return True
     if valor_carta(mano_pc[0]) >= 12 or valor_carta(mano_pc[1]) >= 12:
         return True
-    return random.randint(1, 100) <= 30  # 30% de las veces hace un farol
+    return random.randint(1, 100) <= 30  
 
 
 def jugar():
@@ -173,20 +151,20 @@ def jugar():
         print("Fichas:", fichas)
         apuesta = pedir_numero("Cuanto apuestas para entrar a la mano?", fichas)
         fichas = fichas - apuesta
-        pozo = apuesta * 2  # tu apuesta + la del computador
+        pozo = apuesta * 2 
 
         mazo = crear_mazo()
         mano_jugador = [mazo.pop(), mazo.pop()]
         mano_pc = [mazo.pop(), mazo.pop()]
         mesa = []
-        ganador = ""  # se llena cuando alguien gana o se retira
+        ganador = "" 
 
         print()
         print("Tus cartas:")
         mostrar(mano_jugador)
 
         etapas = ["FLOP", "TURN", "RIVER"]
-        cantidades = [3, 1, 1]  # cuantas cartas se abren en cada etapa
+        cantidades = [3, 1, 1]  
         for e in range(3):
             if ganador == "":
                 for i in range(cantidades[e]):
@@ -216,7 +194,6 @@ def jugar():
                             pozo = pozo + monto
                             ganador = "jugador"
 
-        # si nadie se retiro, se comparan las manos (showdown)
         if ganador == "":
             nivel_j, des_j = mejor_mano(mano_jugador + mesa)
             nivel_pc, des_pc = mejor_mano(mano_pc + mesa)
@@ -239,7 +216,6 @@ def jugar():
             else:
                 ganador = "empate"
 
-        # pagar el pozo
         print()
         if ganador == "jugador":
             print("¡Ganaste el pozo de", pozo, "fichas!")
